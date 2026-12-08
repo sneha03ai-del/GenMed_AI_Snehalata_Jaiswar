@@ -1,0 +1,109 @@
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "# GenMed AI \u2014 AI-Powered Generic Medicine Finder\\n",
+        "A responsive Flask + SQLite academic prototype. Run cells in order.\\n\\n",
+        "**Safety:** all catalogue, prices and pharmacies are simulated. No real dispensing, prescription verification, payment or medical advice."
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {},
+      "outputs": [],
+      "source": [
+        "# CELL 1 \u2014 Install dependencies\n",
+        "!pip -q install flask\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {},
+      "outputs": [],
+      "source": [
+        "# CELL 2 \u2014 Create the project files\n",
+        "# Upload the provided genmed_ai_project.zip into Colab, then run:\n",
+        "from google.colab import files\n",
+        "import zipfile, os\n",
+        "uploaded = files.upload()  # choose genmed_ai_project.zip\n",
+        "zip_name = next(iter(uploaded))\n",
+        "with zipfile.ZipFile(zip_name, 'r') as z:\n",
+        "    z.extractall('/content')\n",
+        "os.chdir('/content/genmed_ai_project')\n",
+        "print('Project ready:', os.getcwd())\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {},
+      "outputs": [],
+      "source": [
+        "# CELL 3 \u2014 Initialize SQLite and start Flask\n",
+        "import threading, time\n",
+        "from app import app, init_db\n",
+        "init_db()\n",
+        "def run_app():\n",
+        "    app.run(host='0.0.0.0', port=5000, debug=False, use_reloader=False)\n",
+        "thread = threading.Thread(target=run_app, daemon=True)\n",
+        "thread.start()\n",
+        "time.sleep(2)\n",
+        "print('Flask server started on port 5000')\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {},
+      "outputs": [],
+      "source": [
+        "# CELL 4 \u2014 Open the live Colab preview\n",
+        "from google.colab import output\n",
+        "output.serve_kernel_port_as_iframe(5000, height=850)\n",
+        "# Optional: open a larger preview in a new browser tab\n",
+        "# output.serve_kernel_port_as_window(5000)\n"
+      ]
+    },
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {},
+      "outputs": [],
+      "source": [
+        "# CELL 5 \u2014 Quick smoke test (run after CELL 3)\n",
+        "from app import app\n",
+        "client = app.test_client()\n",
+        "checks = [('/', 200), ('/search?q=Paracetamol', 200), ('/medicine/1', 200), ('/assistant', 200), ('/track', 200)]\n",
+        "for path, expected in checks:\n",
+        "    response = client.get(path)\n",
+        "    print(path, response.status_code, 'PASS' if response.status_code == expected else 'CHECK')\n"
+      ]
+    },
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "## Demo admin login\\n",
+        "Email: `admin@genmed.local`  \\nPassword: `Admin@123`\\n\\n",
+        "Register a regular user to test cart, checkout and profile. Order status can be updated in Admin."
+      ]
+    }
+  ],
+  "metadata": {
+    "kernelspec": {
+      "display_name": "Python 3",
+      "language": "python",
+      "name": "python3"
+    },
+    "language_info": {
+      "name": "python",
+      "version": "3"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 5
+}
